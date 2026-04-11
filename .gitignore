@@ -20,6 +20,7 @@ artifacts/
 frontend/node_modules/
 frontend/dist/
 npm-debug.log*
+frontend/tsconfig.tsbuildinfo
 
 # OS / editor
 .DS_Store
