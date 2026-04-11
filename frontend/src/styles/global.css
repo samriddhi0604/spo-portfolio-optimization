@@ -1,0 +1,191 @@
+:root {
+  --bg: #f3f7fb;
+  --text: #142130;
+  --panel: #ffffff;
+  --accent: #2267b3;
+  --gain: #0a7f4f;
+  --loss: #cf3c2f;
+  --muted: #6f7a85;
+  --border: #d6dee8;
+  --shadow: 0 10px 35px rgba(20, 33, 48, 0.12);
+}
+
+.dark {
+  --bg: #0f1722;
+  --text: #edf3f9;
+  --panel: #192434;
+  --accent: #7bc8ff;
+  --gain: #33d48c;
+  --loss: #ff7f72;
+  --muted: #afc0d0;
+  --border: #2b3c52;
+  --shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+html,
+#root {
+  margin: 0;
+  min-height: 100%;
+  font-family: "Segoe UI", "Trebuchet MS", sans-serif;
+  background: radial-gradient(circle at 20% 20%, #d6ebff, transparent 35%),
+    radial-gradient(circle at 80% 0%, #f4f0d9, transparent 40%),
+    var(--bg);
+  color: var(--text);
+}
+
+.app {
+  min-height: 100vh;
+}
+
+.nav-shell {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel), transparent 10%);
+  backdrop-filter: blur(4px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.brand p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+}
+
+nav {
+  display: flex;
+  gap: 0.75rem;
+}
+
+nav a {
+  text-decoration: none;
+  color: var(--text);
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+}
+
+nav a.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.theme-toggle,
+.action-btn,
+.hero-btn,
+.config-form button {
+  border: none;
+  cursor: pointer;
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  background: var(--accent);
+  color: #fff;
+}
+
+.hero-btn.muted {
+  background: color-mix(in srgb, var(--accent), #000 22%);
+}
+
+.page {
+  padding: 1rem 1.5rem 2rem;
+}
+
+.shell {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 300px 1fr 320px;
+  gap: 1rem;
+  align-items: start;
+}
+
+.card,
+.config-form,
+.metric-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 1rem;
+}
+
+.config-form {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.config-form label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+.config-form input,
+.config-form select {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.form-error {
+  color: var(--loss);
+  margin: 0;
+}
+
+.mini-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.comparison-table th,
+.comparison-table td {
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  padding: 0.55rem;
+}
+
+.pos,
+.metric-pos {
+  color: var(--gain);
+}
+
+.neg,
+.metric-neg {
+  color: var(--loss);
+}
+
+.hero-actions {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 1100px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
