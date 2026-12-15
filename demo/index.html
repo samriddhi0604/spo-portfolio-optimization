@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Predict-then-Optimize: live results</title>
+<meta name="description" content="Compare a Smart Predict-then-Optimize portfolio model with a normal two-step baseline. Real results from the project's code, on synthetic data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,500;0,600;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="spo.css">
+</head>
+<body>
+<header class="topbar">
+  <span class="topbar__mark">SPO</span>
+  <nav class="topbar__nav">
+    <a href="#result">Result</a><a href="#curves">Growth</a><a href="#table">Numbers</a><a href="#weights">Weights</a><a href="#how">How it works</a>
+    <span class="pill pill--demo">Precomputed</span>
+  </nav>
+</header>
+
+<section class="hero">
+  <p class="eyebrow">Smart Predict-then-Optimize</p>
+  <h1 class="hero__title">Train for the <em>decision</em>, not the forecast.</h1>
+  <p class="hero__sub">Two models pick a 10-asset portfolio every week. One is trained to predict returns well. The other is trained to make good portfolios. Same data, same rules, same costs. Here is how they did.</p>
+  <a class="hero__cue" href="#result"><span class="hero__cue-line"></span>See the result</a>
+</section>
+
+<section id="result" class="block">
+  <p class="eyebrow">Result</p>
+  <div class="tabs"><button class="tab on" data-v="test">Unseen data only</button><button class="tab" data-v="full">Whole backtest</button></div>
+  <h2 class="display" id="headline">Loading…</h2>
+  <div class="stats" id="stats"></div>
+  <p class="note" id="honest"></p>
+</section>
+
+<section id="curves" class="block block--dark">
+  <p class="eyebrow eyebrow--dark">Growth of 100,000</p>
+  <h2 class="display display--light">Walk-forward backtest</h2>
+  <div class="legend"><span class="key key--spo"></span>SPO <span class="key key--base"></span>Baseline (predict, then optimize)</div>
+  <div class="chart" id="chart-equity"></div>
+  <p class="eyebrow eyebrow--dark" style="margin-top:40px">Drawdown (how far below its peak)</p>
+  <div class="chart chart--short" id="chart-dd"></div>
+  <p class="dim small" id="chart-note"></p>
+</section>
+
+<section id="table" class="block">
+  <p class="eyebrow">Numbers</p>
+  <h2 class="display">Every metric the backtest reports</h2>
+  <p class="note">Uses the view you picked at the top (unseen data or whole backtest).</p>
+  <div class="tablewrap"><table class="metrics" id="metrics"></table></div>
+  <p class="note" id="stat-note"></p>
+</section>
+
+<section id="train" class="block block--paper2">
+  <p class="eyebrow">Training</p>
+  <h2 class="display">What the models learned while training</h2>
+  <div class="two">
+    <div><p class="mono small">SPO validation Sharpe, per epoch</p><div class="chart chart--short chart--light" id="chart-val"></div></div>
+    <div><p class="mono small">Loss per epoch (SPO loss vs baseline prediction loss)</p><div class="chart chart--short chart--light" id="chart-loss"></div></div>
+  </div>
+  <p class="note">The two losses measure different things, so do not compare their heights. Compare how each one moves.</p>
+</section>
+
+<section id="weights" class="block">
+  <p class="eyebrow">Explore</p>
+  <h2 class="display">What did each model hold on a given day?</h2>
+  <div class="slider">
+    <label for="day" class="mono small">Date: <b id="day-label"></b></label>
+    <input id="day" type="range" min="0" value="0">
+  </div>
+  <div class="two">
+    <div><p class="mono small">SPO weights</p><div id="w-spo" class="bars"></div></div>
+    <div><p class="mono small">Baseline weights</p><div id="w-base" class="bars"></div></div>
+  </div>
+  <p class="note">Each weight is capped at 20% and the weights sum to 100%. The portfolio is rebalanced every 5 trading days.</p>
+</section>
+
+<section id="how" class="block block--dark">
+  <p class="eyebrow eyebrow--dark">How it works</p>
+  <h2 class="display display--light">Why train on the decision?</h2>
+  <ol class="steps">
+    <li><b>Two-step baseline.</b> A network predicts expected returns. Then an optimiser builds the portfolio from those predictions. The network is only judged on prediction error.</li>
+    <li><b>The catch.</b> A small prediction error on an important asset can ruin the portfolio, while a big error on an unimportant one costs nothing. Prediction error does not know the difference.</li>
+    <li><b>SPO.</b> The optimiser sits inside the training loop. The loss mixes prediction error and decision quality (the mixing weights are in the chips below), so the network learns what the portfolio needs.</li>
+    <li><b>Fair test.</b> Both models are trained on the same windows, then run through the same backtest with the same 0.1% transaction cost and 20% max weight.</li>
+  </ol>
+  <div class="cfg" id="cfg"></div>
+</section>
+
+<footer class="foot">
+  <p><b>Read this before you trust the numbers.</b> The data is <b>synthetic</b> (simulated prices), not real markets, so these returns are not a claim about real investing. The page shows a <b>single precomputed run</b>: nothing is trained in your browser, and only the last 20% of the timeline is data the models never saw. The numbers come from <code>scripts/export_demo_results.py</code>, which uses this repo's own training and backtest code with seed <span id="seed"></span>. Results change with the seed. Not financial advice.</p>
+  <p class="small"><a href="https://github.com/samriddhi0604/spo-portfolio-optimization">Source on GitHub</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
