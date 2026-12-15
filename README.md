@@ -7,6 +7,10 @@ A full-stack Smart Predict-then-Optimize (SPO) portfolio optimization applicatio
 
 The project includes a FastAPI backend, PyTorch/cvxpy model stack, and a React TypeScript dashboard for training, backtesting, and comparing results.
 
+**Live demo:** https://samriddhi0604.github.io/spo-portfolio-optimization/ (a static results page: no server, nothing is trained in your browser).
+
+The demo shows one precomputed run on **synthetic data**, produced by `scripts/export_demo_results.py` with this repo's own training and backtest code. It reports the unseen-data slice separately from the whole backtest, because the first 80% of the timeline overlaps the training and validation data. In the committed run, the baseline did slightly better than SPO on unseen data (not statistically significant), so the demo is a demonstration of the method, not a claim that SPO wins. To regenerate: `cd backend && PYTHONPATH=. python ../scripts/export_demo_results.py 25`.
+
 ---
 
 ## 1. What This Project Does
