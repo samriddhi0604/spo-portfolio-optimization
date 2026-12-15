@@ -168,7 +168,11 @@ async def run_backtest(request: BacktestRequest) -> Dict:
         raise HTTPException(status_code=400, detail="Baseline model not trained.")
 
     model = STATE.spo_model if request.model_type == "spo" else STATE.baseline_model
-    backtester = Backtester(model=model, data=STATE.latest_data)
+    backtester = Backtester(
+        model=model,
+        data=STATE.latest_data,
+        transaction_cost=settings.TRANSACTION_COST,
+    )
     results = backtester.run_walkforward(
         train_window=request.train_window,
         test_window=request.test_window,

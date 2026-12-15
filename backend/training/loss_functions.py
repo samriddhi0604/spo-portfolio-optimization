@@ -5,6 +5,20 @@ from __future__ import annotations
 import torch
 
 
+def batch_covariance_target(future_returns: torch.Tensor) -> torch.Tensor:
+    """Covariance of a batch of next-period returns, repeated once per sample.
+
+    Used as the covariance target for the prediction loss. A batch of fewer than
+    two samples has no covariance, so a small diagonal matrix is used instead.
+    """
+    batch, n_assets = future_returns.shape
+    if batch < 2:
+        cov = torch.eye(n_assets, device=future_returns.device) * 1e-4
+    else:
+        cov = torch.cov(future_returns.T)
+    return cov.unsqueeze(0).repeat(batch, 1, 1)
+
+
 def prediction_loss(
     predicted_returns: torch.Tensor,
     true_returns: torch.Tensor,

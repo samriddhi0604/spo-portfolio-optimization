@@ -11,7 +11,7 @@ import torch.optim as optim
 
 from models.optimizer import PortfolioOptimizer
 from models.predictive_model import ReturnsCovariancePredictor
-from training.loss_functions import prediction_loss
+from training.loss_functions import batch_covariance_target, prediction_loss
 
 
 class TraditionalPredictor(nn.Module):
@@ -57,8 +57,10 @@ class TraditionalPredictor(nn.Module):
             train_losses: list[float] = []
             for x, y in train_data:
                 x, y = x.to(device), y.to(device)
+                if x.ndim == 3:
+                    x = x.reshape(x.shape[0], -1)
                 pred_ret, pred_cov = self.predictor(x)
-                true_cov = torch.eye(y.shape[-1], device=device).unsqueeze(0).repeat(y.shape[0], 1, 1)
+                true_cov = batch_covariance_target(y)
                 loss = prediction_loss(pred_ret, y, pred_cov, true_cov)
                 optimizer.zero_grad()
                 loss.backward()
@@ -70,8 +72,10 @@ class TraditionalPredictor(nn.Module):
             with torch.no_grad():
                 for x, y in val_data:
                     x, y = x.to(device), y.to(device)
+                    if x.ndim == 3:
+                        x = x.reshape(x.shape[0], -1)
                     pred_ret, pred_cov = self.predictor(x)
-                    true_cov = torch.eye(y.shape[-1], device=device).unsqueeze(0).repeat(y.shape[0], 1, 1)
+                    true_cov = batch_covariance_target(y)
                     loss = prediction_loss(pred_ret, y, pred_cov, true_cov)
                     val_losses.append(float(loss.item()))
 

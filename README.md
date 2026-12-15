@@ -301,7 +301,15 @@ If internet/rate-limited, switch to `synthetic` dataset for stable local demo ru
 
 - SPO training uses a differentiable softmax allocation approximation to keep end-to-end gradients stable.
 - Classical convex optimization routines are implemented in `models/optimizer.py` for analysis and baseline workflows.
-- Backtesting is walk-forward and avoids look-ahead bias by using rolling historical windows.
+- The baseline is trained on prediction error only (two-stage), using the same network and data as SPO, so the comparison is against a trained model.
+- Backtesting is rolling: at each rebalance the model sees only the previous `train_window` days. Weights are held for `min(rebalance step, test_window)` days, so every day is counted once. A transaction cost proportional to turnover is charged after each rebalance (`TRANSACTION_COST`).
+
+### Known limitations
+
+- Models are trained once, not retrained at each step, so this is a rolling evaluation, not a strict walk-forward with retraining.
+- The backtest runs over the full dataset, including the period the models were trained on. Treat the numbers as a demo, not out-of-sample evidence.
+- Both SPO and the baseline turn predicted returns into weights with a softmax. The cvxpy optimizer in `models/optimizer.py` is not used in the backtest path.
+- `train_window` must equal the lookback the model was built with (252), because the network input size is fixed.
 
 ---
 

@@ -56,7 +56,18 @@ class SPOTrainer:
         Returns:
             Training history dictionary.
         """
-        for _ in range(epochs):
+        # The baseline is the classic two-stage approach: train the predictor on
+        # prediction error only, then allocate from its forecasts. Train it here so
+        # the comparison against SPO is against a trained model, not random weights.
+        baseline_history = self.baseline_model.train_stage_1(
+            train_loader,
+            val_loader,
+            epochs=epochs,
+            lr=self.config.get("learning_rate", 1e-3),
+        )
+        baseline_train_loss = baseline_history.get("train_loss", [])
+
+        for epoch in range(epochs):
             self.spo_model.train()
             epoch_losses: list[float] = []
             epoch_sharpes: list[float] = []
@@ -78,7 +89,9 @@ class SPOTrainer:
             self.history["spo_loss"].append(float(np.mean(epoch_losses)) if epoch_losses else 0.0)
             self.history["spo_sharpe"].append(float(np.mean(epoch_sharpes)) if epoch_sharpes else 0.0)
             self.history["val_sharpe"].append(val_metrics["sharpe"])
-            self.history["baseline_loss"].append(0.0)
+            self.history["baseline_loss"].append(
+                baseline_train_loss[epoch] if epoch < len(baseline_train_loss) else 0.0
+            )
 
             if self.early_stopping.step(val_metrics["sharpe"]):
                 break
